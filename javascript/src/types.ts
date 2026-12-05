@@ -8,8 +8,8 @@
 
 // ─── Version ──────────────────────────────────────────────────────────────────
 
-/** SDK version — mirrors Python SDK __version__ for cross-language parity */
-export const SDK_VERSION = "0.1.0";
+/** SDK version — shared major across CLI and SDKs. */
+export const SDK_VERSION = "4.0.0";
 
 // ─── Call Options ─────────────────────────────────────────────────────────────
 
@@ -39,6 +39,16 @@ export interface CallOptions {
   port?: number;
   /** Request timeout in ms. Default: 30000 */
   timeout?: number;
+  /** Per-call mode override. */
+  mode?: "local" | "cloud";
+  /** Workspace scope for the call. */
+  workspace?: string;
+  /** Project scope for the call. */
+  project?: string;
+  /** Environment scope for the call. */
+  environment?: string;
+  /** Plain non-secret forward headers, sent with --set-header locally. */
+  setHeaders?: Record<string, string>;
 }
 
 // ─── Proxy Response ───────────────────────────────────────────────────────────
@@ -133,6 +143,34 @@ export class AgentSecretsError extends Error {
     super(full);
     this.name = "AgentSecretsError";
     if (options?.fixHint !== undefined) this.fixHint = options.fixHint;
+  }
+}
+
+export class ConfigurationError extends AgentSecretsError {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConfigurationError";
+  }
+}
+
+export class AuthenticationError extends AgentSecretsError {
+  constructor(message = "Unauthorized by the AgentSecrets resolver.") {
+    super(message, { fixHint: "Check AGENTSECRETS_TOKEN or run agentsecrets login" });
+    this.name = "AuthenticationError";
+  }
+}
+
+export class ForbiddenError extends AgentSecretsError {
+  constructor(message: string) {
+    super(message);
+    this.name = "ForbiddenError";
+  }
+}
+
+export class RateLimitError extends AgentSecretsError {
+  constructor(message = "Monthly cloud resolution quota exhausted.") {
+    super(message);
+    this.name = "RateLimitError";
   }
 }
 

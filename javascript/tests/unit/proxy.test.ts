@@ -30,7 +30,7 @@ import {
   AllowlistModificationDenied,
   AgentSecretsResponse,
   SDK_VERSION,
-} from "../../src/types.ts";
+} from "../../dist/types.js";
 
 // ─── PROXY_HEADERS constants ──────────────────────────────────────────────────
 
